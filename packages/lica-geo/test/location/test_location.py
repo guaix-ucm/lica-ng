@@ -3,9 +3,6 @@ import math
 
 import pytest
 
-from lica_geo import GeoLocationError, GeoLocationService
-from lica_geo.adapters.geopy import NominatimGeolocator
-
 log = logging.getLogger(__name__.split(".")[-1])
 
 
@@ -29,7 +26,7 @@ def test_distance(geometer, fisicas_form, astrohenares_form):
         fisicas_form.longitude,
         astrohenares_form.latitude,
         astrohenares_form.longitude,
-        fast=True
+        fast=True,
     )
     log.info("distance is %s", distance1)
     distance2 = geometer.distance(
@@ -37,9 +34,9 @@ def test_distance(geometer, fisicas_form, astrohenares_form):
         fisicas_form.longitude,
         astrohenares_form.latitude,
         astrohenares_form.longitude,
-        fast=False
+        fast=False,
     )
     log.info("distance is %s", distance2)
-    diff = math.fabs(distance1-distance2)
+    diff = math.fabs(distance1 - distance2)
     log.info("difference of distances is %s", diff)
     assert diff <= 50
