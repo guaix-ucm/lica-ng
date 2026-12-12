@@ -1,17 +1,17 @@
-# lica-sqa
+# lica-geo
 
 ## Introduction
 
-`lica-sqa` is a lightweight SQLAlchemy utility layer for day-to-day LICA Python applications. It defines minimal synchronous and asynchronous database interfaces, provides shared declarative-model metadata, and includes adapters that create SQLAlchemy engines and session factories from a configuration value.
+`lica-geo` is a small geolocation and time-conversion service layer for LICA Python applications. It defines protocol-based interfaces for reverse geocoding, distance calculation, and conversion between naive local and naive UTC datetimes, and supplies adapters built on GeoPy, TimezoneFinder, and pytz.
 
-The package supports conventional SQLAlchemy ORM models, asynchronous models based on `AsyncAttrs`, consistent database-object naming conventions, and a small helper for creating and dropping SQL views. Application code depends only on the `Database` or `AsyncDatabase` protocol, while the concrete database behaviour is supplied by an adapter.
+The package keeps application code dependent on the `GeoLocationService`, `GeoDistanceService`, and `DateObsConverter` contracts. Concrete behaviour is provided by adapters, so applications can use synchronous or asynchronous geolocation without changing their own interfaces.
 
 ## Installation
 
-Install `lica-sqa` directly from the `lica-ng` Git repository:
+Install `lica-geo` from the package index used by your environment:
 
 ```bash
-pip install lica-sqa
+pip install lica-geo
 ```
 
 or add it to your `pyproject.toml`:
@@ -19,221 +19,234 @@ or add it to your `pyproject.toml`:
 ```toml
 [project]
 dependencies = [
-    "lica-sqa",
+    "lica-geo",
 ]
 ```
 
-The included adapters require SQLAlchemy and `python-decouple`:
+The base package is **just the contracts** and has no mandatory third-party dependencies. 
+Install the `geo` extra for geolocation and distance services:
 
 ```toml
 [project]
 dependencies = [
-    "lica-sqa",
-    "sqlalchemy",
-    "python-decouple",
+    "lica-geo[geo]",
 ]
 ```
 
-For asynchronous applications using SQLite, add an async driver such as `aiosqlite`:
+The `geo` extra includes `pytz`, `geopy`, `timezonefinder`, and `aiohttp`. The last one is required by the asynchronous GeoPy adapter.
+
+For time conversion only, install the `time` extra:
 
 ```toml
 [project]
 dependencies = [
-    "lica-sqa",
-    "sqlalchemy",
-    "python-decouple",
-    "aiosqlite",
+    "lica-geo[time]",
 ]
 ```
 
 ## Interfaces
 
-`lica-sqa` defines its database contracts using `typing.Protocol`. Adapters do not need to inherit from these protocols explicitly; they only need to provide the required methods.
+`lica-geo` defines its contracts with `typing.Protocol`. Adapters do not need to inherit from the protocols explicitly; they only need to implement the required methods.
 
-### Synchronous database
-
-```python
-from contextlib import AbstractContextManager
-from typing import Protocol
-
-from sqlalchemy.orm import Session
-
-
-class Database(Protocol):
-    """Application software uses this interface as the dependency."""
-
-    def session(self) -> AbstractContextManager[Session]: ...
-```
-
-### Asynchronous database
+### Geolocation
 
 ```python
-from contextlib import AbstractAsyncContextManager
 from typing import Protocol
 
-from sqlalchemy.ext.asyncio import AsyncSession
+from lica_geo.models import Location
 
 
-class AsyncDatabase(Protocol):
-    """Application software uses this interface as the dependency."""
-
-    def session(self) -> AbstractAsyncContextManager[AsyncSession]: ...
+class GeoLocationService(Protocol):
+    def geolocate(self, longitude: float, latitude: float) -> Location: ...
 ```
+
+The asynchronous variant has the same method with an `async` definition:
+
+```python
+from typing import Protocol
+
+from lica_geo.models import Location
+
+
+class GeoLocationService(Protocol):
+    async def geolocate(self, longitude: float, latitude: float) -> Location: ...
+```
+
+### Distance calculation
+
+```python
+from typing import Protocol
+
+
+class GeoDistanceService(Protocol):
+    def distance(
+        self,
+        lat1: float,
+        long1: float,
+        lat2: float,
+        long2: float,
+        fast: bool = False,
+    ) -> float: ...
+```
+
+### Date and time conversion
+
+`DateObsConverter` converts between naive local datetimes and naive UTC datetimes. This is useful for databases, such as SQLite, that do not preserve timezone information in their native datetime types.
+
+```python
+from datetime import datetime
+from typing import Protocol
+
+
+class DateObsConverter(Protocol):
+    def naive_local_to_naive_utc(
+        self,
+        naive_local_dt: datetime,
+        timezone: str,
+    ) -> datetime: ...
+
+    def naive_utc_to_naive_local(
+        self,
+        naive_utc_dt: datetime,
+        timezone: str,
+    ) -> datetime: ...
+```
+
+Both methods expect a naive `datetime`. If the input has `tzinfo`, the adapter raises `TzAwareDateimeError`.
 
 ## Adapters
 
 | Adapter | Module | Extra | Description |
 |---|---|---|---|
-| `DcplDatabase` | `lica_sqa.adapters.decouple` | `sqlalchemy`, `python-decouple` | Creates a synchronous SQLAlchemy engine and session factory from a `python-decouple` configuration value. |
-| `AsyncDcplDatabase` | `lica_sqa.adapters.asyncio.decouple` | `sqlalchemy`, `python-decouple` | Creates an asynchronous SQLAlchemy engine and session factory from a `python-decouple` configuration value. |
+| `NominatimGeolocator` | `lica_geo.adapters.geopy` | `geo` | Synchronous reverse geocoding through Nominatim. |
+| `NominatimGeolocator` | `lica_geo.asyncio.adapters.geopy` | `geo` | Asynchronous reverse geocoding through Nominatim and `AioHTTPAdapter`. |
+| `GeoPyDistanceService` | `lica_geo.adapters.geopy` | `geo` | Calculates distances with GeoPy's `geodesic` or `great_circle` functions. |
+| `PyTzDateObsConverter` | `lica_geo.adapters.pytz` | `time` | Converts naive local and UTC datetimes using pytz timezones. |
 
-Both adapters accept the name of the environment variable or configuration key containing the database URL:
+The Nominatim adapters use the user agent `STARS4ALL project` and apply rate limiting with one second between requests, three retries, and a three second wait after an error.
 
-```python
-DcplDatabase(env_var: str = "DATABASE_URL") -> None
-AsyncDcplDatabase(env_var: str = "DATABASE_URL") -> None
-```
+## Models
 
-Call `init()` before using the adapter. It reads the database URL, creates the engine with `pool_pre_ping=True`, and creates a session factory with `autoflush=False` and `expire_on_commit=False`.
-
-The expected configuration value is a standard SQLAlchemy database URL, for example:
-
-```bash
-DATABASE_URL=sqlite:///app.db
-```
-
-For an asynchronous SQLite database:
-
-```bash
-DATABASE_URL=sqlite+aiosqlite:///app.db
-```
-
-### Session usage
-
-The `session()` method returns a context manager that yields a SQLAlchemy session and closes it automatically on exit.
+`Location` is a frozen dataclass containing the result of a reverse geocoding operation:
 
 ```python
-with database.session() as session:
-    session.add(obj)
-    session.commit()
+from dataclasses import dataclass
+
+from lica_geo.models import Place, PopulationCentre
+
+
+@dataclass(frozen=True)
+class Location:
+    longitude: float
+    latitude: float
+    masl: float | None
+    place: str
+    place_type: Place
+    population_centre: str
+    population_centre_type: PopulationCentre
+    sub_region: str | None
+    sub_region_type: str | None
+    region: str | None
+    country: str
+    timezone: str
+    comment: str
 ```
 
-For asynchronous adapters:
+`Place` describes the kind of place returned by Nominatim, such as a road, building, or amenity. `PopulationCentre` describes settlement types such as village, town, city, province, or region.
+
+## Usage example
+
+### Synchronous reverse geocoding
 
 ```python
-async with database.session() as session:
-    session.add(obj)
-    await session.commit()
+from lica_geo.adapters.geopy import NominatimGeolocator
+
+geolocator = NominatimGeolocator()
+location = geolocator.geolocate(-3.728675, 40.4508601)
+
+print(location.place)
+print(location.country)
+print(location.timezone)
 ```
 
-## Models and metadata
+The arguments are longitude and latitude, in that order.
 
-`lica-sqa` provides shared SQLAlchemy `MetaData` objects with a consistent naming convention for indexes, unique constraints, check constraints, foreign keys, and primary keys.
-
-### Synchronous models
-
-Derive application models from `Model`:
+### Asynchronous reverse geocoding
 
 ```python
-from sqlalchemy.orm import Mapped, mapped_column
+import asyncio
 
-from lica_sqa import Model
-
-
-class User(Model):
-    __tablename__ = "user"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str]
-```
-
-### Asynchronous models
-
-Derive asynchronous application models from `AsyncModel`:
-
-```python
-from sqlalchemy.orm import Mapped, mapped_column
-
-from lica_sqa.metadata.asyncio import AsyncModel
+from lica_geo.asyncio.adapters.geopy import NominatimGeolocator
 
 
-class User(AsyncModel):
-    __tablename__ = "user"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str]
-```
-
-`AsyncModel` combines SQLAlchemy’s `AsyncAttrs` and `DeclarativeBase`, enabling lazy attribute loading in asynchronous applications.
-
-## SQL views
-
-The `view()` helper creates a SQLAlchemy table-like object associated with a SQL view. It registers `CREATE VIEW` and `DROP VIEW` events on the supplied `MetaData`, creating the view only if it does not already exist and dropping it only if it exists.
-
-```python
-from sqlalchemy import select
-
-from lica_sqa import metadata, view
-from myapp.models import User
-
-user_view = view(
-    "user_names",
-    metadata,
-    select(User.id, User.name),
-)
-```
-
-The helper is based on the SQLAlchemy views recipe and has been updated for SQLAlchemy 2.0.
-
-## Logging
-
-Use `sqa_logging()` to configure the verbosity of SQLAlchemy engine logging:
-
-```python
-from lica_sqa import sqa_logging
-
-sqa_logging(debug=True)
-```
-
-When `debug=True`, the `sqlalchemy.engine` and `aiosqlite` loggers are set to `INFO`. Otherwise, `sqlalchemy.engine` is set to `WARNING`.
-
-## Usage example, with lica-cli package
-
-```python
-import sys
-from argparse import ArgumentParser, Namespace
-
-from lica_cli import parse_args, run_cli
-from lica_sqa import Database
-from lica_sqa.adapters.decouple import DcplDatabase
-
-from myapp.models import User
-from myprog import __version__
-
-DESCRIPTION = "My program short description"
-
-
-def add_args(parser: ArgumentParser) -> None:
-    """Add extra CLI arguments here"""
-    pass
-
-
-def cli_main(args: Namespace, database: Database) -> None:
-    with database.session() as session:
-        session.add(User(name="Alice"))
-        session.commit()
-
-
-def main():
-    args = parse_args(add_args, __name__, __version__, DESCRIPTION)
-
-    database: Database = DcplDatabase()
-    database.init()
-
-    return_code = run_cli(cli_main, args, __name__, __version__, database=database)
-    sys.exit(return_code)
+async def main() -> None:
+    geolocator = NominatimGeolocator()
+    location = await geolocator.geolocate(-3.728675, 40.4508601)
+    print(location.place)
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())
 ```
+
+### Distance calculation
+
+```python
+from lica_geo.adapters.geopy import GeoPyDistanceService
+
+geometer = GeoPyDistanceService()
+distance = geometer.distance(
+    40.4508601,
+    -3.728675,
+    40.4203543,
+    -3.5572671,
+)
+
+print(f"Distance: {distance / 1000:.2f} Km")
+```
+
+`fast=True` uses `geodesic`; `fast=False` uses `great_circle`.
+
+### Date conversion
+
+```python
+from datetime import datetime
+
+from lica_geo.adapters.pytz import PyTzDateObsConverter
+
+converter = PyTzDateObsConverter()
+utc_time = converter.naive_local_to_naive_utc(
+    datetime(2000, 1, 1),
+    "Europe/Madrid",
+)
+
+print(utc_time)  # 1999-12-31 23:00:00
+```
+
+## Errors
+
+All package-specific exceptions derive from `LicaGeoError`:
+
+- `GeoLocationError` indicates that a pair of coordinates could not be geolocated.
+- `TzAwareDateimeError` indicates that a datetime expected to be naive already contains `tzinfo`.
+
+```python
+from lica_geo.errors import GeoLocationError, LicaGeoError, TzAwareDateimeError
+```
+
+## Logging
+
+The package uses the standard `logging` module. Each adapter creates a module-level logger, but `lica-geo` does not install handlers or configure global logging. Applications can configure logging in the usual way:
+
+```python
+import logging
+
+logging.basicConfig(level=logging.INFO)
+```
+
+## Requirements
+
+- Python 3.12 or later
+- `pytz` for date and time conversion
+- `geopy` and `timezonefinder` for geolocation
+- `aiohttp` for asynchronous Nominatim access
