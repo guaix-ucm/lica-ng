@@ -12,7 +12,7 @@ from contextlib import asynccontextmanager
 # ---------------------
 # Third party libraries
 # ---------------------
-import decouple
+import decouple  # pyright: ignore[reportMissingImports]
 from sqlalchemy import event
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
