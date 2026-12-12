@@ -7,6 +7,7 @@
 # standard library
 # ----------------
 from typing import Protocol
+from datetime import datetime
 
 # ----------------
 # own dependencies
@@ -22,3 +23,14 @@ class GeoDistanceService(Protocol):
 
 class GeoLocationService(Protocol):
     def geolocate(self, longitude: float, latitude: float) -> Location: ...
+
+
+class DateObsConverter(Protocol):
+    """conversiosn between UTC and Loca Time"""
+
+    def naive_local_to_naive_utc(self, naive_local_dt: datetime, timezone: str) -> datetime:
+        """Expects a naive local dt without tzinfo, returns naive utc dt"""
+        ...
+    def naive_utc_to_naive_local(self, naive_utc_dt: datetime, timezone: str) -> datetime:
+         """Expects a naive utc dt without tzinfo, returns naive local dt"""
+         ...

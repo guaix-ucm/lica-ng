@@ -3,6 +3,8 @@ import math
 
 import pytest
 
+from lica_geo.errors import GeoLocationError
+
 log = logging.getLogger(__name__.split(".")[-1])
 
 
@@ -17,6 +19,21 @@ def test_location_search_2(geolocator, fisicas_form):
     log.info("geolocating %s", fisicas_form.place)
     location = geolocator.geolocate(fisicas_form.longitude, fisicas_form.latitude)
     assert location is not None
+
+
+def test_location_search_3(geolocator, nowhere_form):
+    log.info("geolocating %s", nowhere_form.place)
+    with pytest.raises(Exception) as excinfo:
+        _ = geolocator.geolocate(nowhere_form.longitude, nowhere_form.latitude)
+    assert excinfo.type is GeoLocationError
+
+
+@pytest.mark.asyncio
+async def test_location_search_4(asyncgeolocator, nowhere_form):
+    log.info("geolocating %s", nowhere_form.place)
+    with pytest.raises(Exception) as excinfo:
+        _ = await asyncgeolocator.geolocate(nowhere_form.longitude, nowhere_form.latitude)
+    assert excinfo.type is GeoLocationError
 
 
 def test_distance(geometer, fisicas_form, astrohenares_form):

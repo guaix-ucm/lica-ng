@@ -1,30 +1,36 @@
 from collections import namedtuple
+from datetime import datetime, timezone
 
 import pytest
 import pytest_asyncio
 
-from lica_geo import GeoLocationService, GeoDistanceService
+from lica_geo import GeoDistanceService, GeoLocationService
 from lica_geo.adapters.geopy import GeoPyDistanceService, NominatimGeolocator
-from lica_geo.asyncio.ports import GeoLocationService as AsyncGeoLocationService
 from lica_geo.asyncio.adapters.geopy import NominatimGeolocator as AsyncNominatimGeolocator
+from lica_geo.asyncio.ports import GeoLocationService as AsyncGeoLocationService
+
 LocationForm = namedtuple("LocationForm", ["place", "longitude", "latitude"])
+
 
 @pytest.fixture()
 def geolocator() -> GeoLocationService:
     return NominatimGeolocator()
 
+
 @pytest.fixture()
 def asyncgeolocator() -> AsyncGeoLocationService:
     return AsyncNominatimGeolocator()
+
 
 @pytest.fixture()
 def geometer() -> GeoDistanceService:
     return GeoPyDistanceService()
 
+
 @pytest.fixture()
 def nowhere_form() -> LocationForm:
     return LocationForm(
-        place=None,
+        place="Nowhere",
         longitude=0,
         latitude=0,
     )
