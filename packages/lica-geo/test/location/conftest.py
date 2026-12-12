@@ -5,8 +5,8 @@ import pytest_asyncio
 
 from lica_geo import GeoLocationService, GeoDistanceService
 from lica_geo.adapters.geopy import GeoPyDistanceService, NominatimGeolocator
-from lica_geo.asyncio.ports import AsyncGeoLocationService
-from lica_geo.asyncio.adapters.geopy import AsyncNominatimGeolocator
+from lica_geo.asyncio.ports import GeoLocationService as AsyncGeoLocationService
+from lica_geo.asyncio.adapters.geopy import NominatimGeolocator as AsyncNominatimGeolocator
 LocationForm = namedtuple("LocationForm", ["place", "longitude", "latitude"])
 
 @pytest.fixture()

@@ -31,7 +31,7 @@ from timezonefinder import TimezoneFinder  # pyright: ignore[reportMissingImport
 # -----------
 from lica_geo.models import Location
 from lica_geo.adapters.geopy.common import handle_metadata
-from lica_geo.asyncio.ports import AsyncGeoLocationService
+from lica_geo.asyncio.ports import GeoLocationService
 from lica_geo.errors import GeoLocationError
 
 
@@ -74,7 +74,7 @@ async def nominatim_geolocate(
     return handle_metadata(longitude, latitude, metadata)
 
 
-class AsyncNominatimGeolocator(AsyncGeoLocationService):
+class NominatimGeolocator(GeoLocationService):
     async def geolocate(self, longitude: float, latitude: float) -> Location:
         result = await nominatim_geolocate(longitude, latitude)
         if result is None:

@@ -13,5 +13,5 @@ from typing import Protocol
 # ----------------
 from ..models import Location
 
-class AsyncGeoLocationService(Protocol):
+class GeoLocationService(Protocol):
     async def geolocate(self, longitude: float, latitude: float) -> Location: ...
