@@ -26,7 +26,10 @@ class GeoLocationService(Protocol):
 
 
 class DateObsConverter(Protocol):
-    """conversiosn between UTC and Loca Time"""
+    """Conversiosn between UTC and Local Time
+    Some databases do not store the TZinfo in their bulit-in datatypes (i.e SQLite)
+    so we handle conversions using this service, keeping naive datetimes
+    """
 
     def naive_local_to_naive_utc(self, naive_local_dt: datetime, timezone: str) -> datetime:
         """Expects a naive local dt without tzinfo, returns naive utc dt"""
