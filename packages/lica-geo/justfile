@@ -1,0 +1,23 @@
+# list all recipes
+default:
+    just --list
+
+# =============
+# PyTest driver
+# =============
+
+# run all tests
+test:
+    uv run pytest
+
+# test package
+testp pkg:
+    uv run pytest test/{{pkg}}
+
+# test module
+testm pkg module:
+    uv run pytest test/{{pkg}}/test_{{module}}.py
+
+# test function
+testf pkg module func:
+    uv run pytest test/{{pkg}}/test_{{module}}.py::{{func}}
