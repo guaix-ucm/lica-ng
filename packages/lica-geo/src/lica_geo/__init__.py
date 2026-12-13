@@ -14,7 +14,7 @@ except PackageNotFoundError:
     __version__ = "0.0.0+dev"
 
 from lica_geo.errors import GeoLocationError, LicaGeoError, TzAwareDatetimeError
-from lica_geo.models import Location
+from lica_geo.models import Location, PopulationCentre
 from lica_geo.ports import DateObsConverter, GeoDistanceService, GeoLocationService
 
 __all__ = [
@@ -24,5 +24,6 @@ __all__ = [
     "LicaGeoError",
     "GeoLocationError",
     "DateObsConverter",
+    "PopulationCentre",
     "TzAwareDatetimeError",
 ]
