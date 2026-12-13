@@ -21,10 +21,4 @@ metadata = MetaData(
 )
 
 
-class Model(DeclarativeBase):
-    """The Base class all of our models must derive"""
-
-    metadata: MetaData = metadata
-
-
-__all__ = ["metadata", "Model"]
+__all__ = ["metadata"]

@@ -5,9 +5,19 @@
 # ----------------------------------------------------------------------
 
 from .. import sqa_logging
-from ..view import view
 from ..errors import LicaSqaError
+from ..metadata import metadata  # pyright: ignore[reportAttributeAccessIssue]
+from ..view import view
+from .model import AsyncModel, Model  # pyright: ignore[reportAttributeAccessIssue]
 from .ports import AsyncDatabase, AsyncSession  # pyright: ignore[reportAttributeAccessIssue]
-from .metadata import MetaData, AsyncModel, metadata  # pyright: ignore[reportAttributeAccessIssue]
 
-__all__ = ["sqa_logging","AsyncDatabase", "MetaData", "AsyncSession", "AsyncModel", "LicaSqaError", "metadata", "view"]
+__all__ = [
+    "sqa_logging",
+    "AsyncDatabase",
+    "AsyncSession",
+    "Model",
+    "AsyncModel",
+    "LicaSqaError",
+    "metadata",
+    "view",
+]

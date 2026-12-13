@@ -14,10 +14,12 @@ try:
 except PackageNotFoundError:
     __version__ = "0.0.0+dev"
 
-from .ports import Database, Session # pyright: ignore[reportAttributeAccessIssue]
-from .metadata import Model, metadata
-from .view import view
 from .errors import LicaSqaError
+from .metadata import metadata
+from .model import Model
+from .ports import Database, Session  # pyright: ignore[reportAttributeAccessIssue]
+from .view import view
+
 
 def sqa_logging(debug: bool) -> None:
     if debug:
@@ -27,4 +29,5 @@ def sqa_logging(debug: bool) -> None:
     else:
         logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
 
-__all__ = ["sqa_logging","Database", "Model", "Session", "LicaSqaError", "metadata", "view"]
+
+__all__ = ["sqa_logging", "Database", "Model", "Session", "LicaSqaError", "metadata", "view"]

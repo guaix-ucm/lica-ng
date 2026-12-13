@@ -13,6 +13,7 @@ import decouple  # pyright: ignore[reportMissingImports]
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine.base import Engine
 from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from ..errors import DatabaseNotFoundError
 
@@ -32,19 +33,20 @@ class DcplDatabase(Database):
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.close()
 
-    def __init__(self, env_var: str = "DATABASE_URL") -> None:
+    def __init__(self, env_var: str = "DATABASE_URL", default: str | None = None) -> None:
         self._env_var = env_var
         self._engine = None
+        self._default = default
 
     def init(self) -> None:
-        try:
-            url: str = decouple.config(self._env_var)
-        except Exception as e:
-            raise DatabaseNotFoundError(str(e))
+        url: str = decouple.config(self._env_var, default=self._default)
+        if url is None:
+            raise DatabaseNotFoundError(self._env_var)
         self._engine = create_engine(
             url,
             pool_pre_ping=True,
             connect_args={"check_same_thread": False},
+            poolclass=StaticPool,
         )
         self._session_factory = sessionmaker(self._engine, autoflush=False, expire_on_commit=False)
         if url.startswith("sqlite"):

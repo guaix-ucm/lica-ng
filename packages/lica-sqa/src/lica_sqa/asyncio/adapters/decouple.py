@@ -39,15 +39,15 @@ class AsyncDcplDatabase(AsyncDatabase):
         cursor.execute("PRAGMA foreign_keys=ON")
         cursor.close()
 
-    def __init__(self, env_var: str = "DATABASE_URL") -> None:
+    def __init__(self, env_var: str = "DATABASE_URL", default: str | None= None) -> None:
         self._env_var = env_var
         self._engine = None
+        self._default = default
 
     def init(self) -> None:
-        try:
-            url: str = decouple.config(self._env_var)
-        except Exception as e:
-            raise DatabaseNotFoundError(str(e))
+        url: str = decouple.config(self._env_var, default=self._default)
+        if url is None:
+            raise DatabaseNotFoundError(self._env_var)
         self._engine = create_async_engine(
             url,
             pool_pre_ping=True,
