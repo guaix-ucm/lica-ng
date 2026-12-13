@@ -21,7 +21,7 @@ class Movie(Model):
     id: Mapped[int] = mapped_column(primary_key=True)
     title: Mapped[str]
 
-    cast: Mapped[list["Casting"]] = relationship(back_populates="movie")
+    actors: Mapped[list["Casting"]] = relationship(back_populates="movie")
 
 
 class Casting(Model):
@@ -33,4 +33,4 @@ class Casting(Model):
     started_on: Mapped[date] = mapped_column(Date)
     ended_on: Mapped[date] = mapped_column(Date)
     actor: Mapped[Actor] = relationship(back_populates="movies")
-    movie: Mapped[Movie] = relationship(back_populates="cast")
+    movie: Mapped[Movie] = relationship(back_populates="actors")
