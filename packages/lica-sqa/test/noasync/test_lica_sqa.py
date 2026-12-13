@@ -1,16 +1,10 @@
 # conftest.py
 import logging
-from datetime import date
 
-import pytest
-from sqlalchemy import func, select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import select
 from sqlalchemy.orm import joinedload, selectinload
 
-from lica_sqa import LicaSqaError
-from lica_sqa.adapters.decouple import DcplDatabase, Session
-
-from .model import Actor, Casting, Model, Movie
+from .model import Actor, Casting, Movie
 
 log = logging.getLogger(__name__)
 

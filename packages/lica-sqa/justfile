@@ -8,7 +8,7 @@ default:
 
 # install pytest environemt
 dev:
-    uv add --dev pytest pytest-asyncio
+    uv add --dev pytest pytest-asyncio aiosqlite greenlet
 
 # run all tests
 test:
