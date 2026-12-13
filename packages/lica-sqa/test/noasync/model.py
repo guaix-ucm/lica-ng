@@ -5,6 +5,15 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from lica_sqa import Model
 
+"""
+In this example we use ther regular SQLAlchemy 'Model' as the declarative base
+We can use lazy loading. However to be mostly portable with an async counterpart
+it is recommeded to use 'selectinload', `joinedload' and session.refresh(obj, attributes=[...])
+See the examples in the tests.
+
+We recomend always using the 'Model' class as the declarative base. It keeps the door open
+for asyncio functions as well.
+"""
 
 class Actor(Model):
     __tablename__ = "actor_t"

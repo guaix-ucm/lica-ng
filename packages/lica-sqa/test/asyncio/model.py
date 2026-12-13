@@ -5,6 +5,17 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from lica_sqa.asyncio import AsyncModel
 
+"""
+In this example we use ther 'AsyncModel' mixin as the declarative base
+We can use lazy loading with 'await obj awaitable_attrs.xxxxx'
+However to be mostly portable with an no-async counterpart
+it is recommeded to use 'selectinload', `joinedload' and session.refresh(obj, attributes=[...])
+instead
+See the examples in the tests.
+
+Although this model is fine, we recoomedn using 'Model' instead of AsyncModel, since it allwos to
+write a datamodel without comminiting to asyncio/nin-async flavours of processing functions.
+"""
 
 class Actor(AsyncModel):
     __tablename__ = "actor_t"
