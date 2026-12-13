@@ -11,7 +11,7 @@ from typing import AsyncContextManager, Protocol
 # ---------------------
 # Third party libraries
 # ---------------------
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession  # pyright: ignore[reportMissingImports]
 
 
 class AsyncDatabase(Protocol):

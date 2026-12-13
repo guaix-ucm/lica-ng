@@ -6,9 +6,9 @@
 # ---------------------
 # Third party libraries
 # ---------------------
-from sqlalchemy import MetaData
-from sqlalchemy.ext.asyncio import AsyncAttrs
-from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy import MetaData  # pyright: ignore[reportMissingImports]
+from sqlalchemy.ext.asyncio import AsyncAttrs  # pyright: ignore[reportMissingImports]
+from sqlalchemy.orm import DeclarativeBase  # pyright: ignore[reportMissingImports]
 
 metadata = MetaData(
     # For the different artifacts (indexes, constraints, etc.)
@@ -25,4 +25,4 @@ metadata = MetaData(
 class AsyncModel(AsyncAttrs, DeclarativeBase):
     """The Base class all of our async models must derive for lazy model loading"""
 
-    metadata = metadata
+    metadata: MetaData = metadata

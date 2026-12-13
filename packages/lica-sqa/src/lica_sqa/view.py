@@ -5,9 +5,9 @@
 # ---------------------
 # Third party libraries
 # ---------------------
-import sqlalchemy
-from sqlalchemy.ext import compiler
-from sqlalchemy.schema import DDLElement
+import sqlalchemy  # pyright: ignore[reportMissingImports]
+from sqlalchemy.ext import compiler  # pyright: ignore[reportMissingImports]
+from sqlalchemy.schema import DDLElement  # pyright: ignore[reportMissingImports]
 
 
 class CreateView(DDLElement):

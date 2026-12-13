@@ -14,8 +14,7 @@ try:
 except PackageNotFoundError:
     __version__ = "0.0.0+dev"
 
-
-from .ports import Database, Session
+from .ports import Database, Session # pyright: ignore[reportAttributeAccessIssue]
 from .metadata import Model, metadata
 from .view import view
 from .errors import LicaSqaError

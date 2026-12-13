@@ -11,7 +11,7 @@ from typing import ContextManager, Protocol
 # ---------------------
 # Third party libraries
 # ---------------------
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session  # pyright: ignore[reportMissingImports]
 
 
 class Database(Protocol):
