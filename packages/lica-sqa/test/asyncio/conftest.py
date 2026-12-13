@@ -6,7 +6,7 @@ import pytest
 import pytest_asyncio
 
 from lica_sqa.asyncio import  AsyncSession,AsyncModel, LicaSqaError
-from lica_sqa.asyncio.adapters.decouple import AsyncDcplDatabase
+from lica_sqa.asyncio.adapters.decouple import DcplDatabase
 
 from .model import Actor, Casting, Movie
 
@@ -80,7 +80,7 @@ def populate(session: AsyncSession):
 async def database():
     db = None
     try:
-        db = AsyncDcplDatabase("TEST_DATABASE_URL", "sqlite+aiosqlite:///:memory:")
+        db = DcplDatabase("TEST_DATABASE_URL", "sqlite+aiosqlite:///:memory:")
         db.init()
         log.info("Creating data model")
         async with db.engine.begin() as conn:  # pyright: ignore[reportOptionalMemberAccess]

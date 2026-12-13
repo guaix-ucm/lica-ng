@@ -21,15 +21,15 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from ...errors import DatabaseNotFoundError
+from lica_sqa.errors import DatabaseNotFoundError
 
 # -----------------
 # Local dependecies
 # -----------------
-from ..ports import AsyncDatabase
+from lica_sqa.asyncio.ports import Database
 
 
-class AsyncDcplDatabase(AsyncDatabase):
+class DcplDatabase(Database):
     @staticmethod
     def _set_sqlite_pragma(
         dbapi_connection,
@@ -45,9 +45,9 @@ class AsyncDcplDatabase(AsyncDatabase):
         self._default = default
 
     def init(self) -> None:
-        url: str = decouple.config(self._env_var, default=self._default)
+        url: str = decouple.config(self._env_var, default=self._default)  # pyright: ignore[reportAssignmentType]
         if url is None:
-            raise DatabaseNotFoundError(self._env_var)
+            raise DatabaseNotFoundError(self._env_var)  # pyright: ignore[reportUnreachable]
         self._engine = create_async_engine(
             url,
             pool_pre_ping=True,
@@ -73,4 +73,4 @@ class AsyncDcplDatabase(AsyncDatabase):
         return self._engine
 
 
-__all__ = ["AsyncDcplDatabase"]
+__all__ = ["DcplDatabase"]

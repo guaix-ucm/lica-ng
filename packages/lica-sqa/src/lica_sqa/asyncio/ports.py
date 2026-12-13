@@ -14,7 +14,7 @@ from typing import AsyncContextManager, Protocol
 from sqlalchemy.ext.asyncio import AsyncSession  # pyright: ignore[reportMissingImports]
 
 
-class AsyncDatabase(Protocol):
+class Database(Protocol):
     """application software use this interface as the dependency"""
 
     def session(self) -> AsyncContextManager[AsyncSession]: ...

@@ -4,7 +4,7 @@
 
 `lica-sqa` is a lightweight SQLAlchemy utility layer for day-to-day LICA Python applications. It defines minimal synchronous and asynchronous database interfaces, provides shared declarative-model metadata, and includes adapters that create SQLAlchemy engines and session factories from a configuration value.
 
-The package supports conventional SQLAlchemy ORM models, asynchronous models based on `AsyncAttrs`, consistent database-object naming conventions, and a small helper for creating and dropping SQL views. Application code depends only on the `Database` or `AsyncDatabase` protocol, while the concrete database behaviour is supplied by an adapter.
+The package supports conventional SQLAlchemy ORM models, asynchronous models based on `AsyncAttrs`, consistent database-object naming conventions, and a small helper for creating and dropping SQL views. Application code depends only on the `Database` protocol, while the concrete database behaviour is supplied by an adapter.
 
 ## Installation
 
@@ -74,7 +74,7 @@ from typing import Protocol
 from sqlalchemy.ext.asyncio import AsyncSession
 
 
-class AsyncDatabase(Protocol):
+class Database(Protocol):
     """Application software uses this interface as the dependency."""
 
     def session(self) -> AbstractAsyncContextManager[AsyncSession]: ...
@@ -82,16 +82,16 @@ class AsyncDatabase(Protocol):
 
 ## Adapters
 
-| Adapter | Module | Extra | Description |
-|---|---|---|---|
-| `DcplDatabase` | `lica_sqa.adapters.decouple` | `sqlalchemy`, `python-decouple` | Creates a synchronous SQLAlchemy engine and session factory from a `python-decouple` configuration value. |
-| `AsyncDcplDatabase` | `lica_sqa.adapters.asyncio.decouple` | `sqlalchemy`, `python-decouple` | Creates an asynchronous SQLAlchemy engine and session factory from a `python-decouple` configuration value. |
+| Adapter        | Module                               | Extra                           | Description                                                                                                 |
+| -------------- | ------------------------------------ | ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `DcplDatabase` | `lica_sqa.adapters.decouple`         | `sqlalchemy`, `python-decouple` | Creates a synchronous SQLAlchemy engine and session factory from a `python-decouple` configuration value.   |
+| `DcplDatabase` | `lica_sqa.adapters.asyncio.decouple` | `sqlalchemy`, `python-decouple` | Creates an asynchronous SQLAlchemy engine and session factory from a `python-decouple` configuration value. |
 
 Both adapters accept the name of the environment variable or configuration key containing the database URL:
 
 ```python
-DcplDatabase(env_var: str = "DATABASE_URL") -> None
-AsyncDcplDatabase(env_var: str = "DATABASE_URL") -> None
+DcplDatabase(env_var: str = "DATABASE_URL", default: str = "sqlite://<...>") -> None
+DcplDatabase(env_var: str = "DATABASE_URL", default: str = "sqlite+aiosqlite://<...>") -> None
 ```
 
 Call `init()` before using the adapter. It reads the database URL, creates the engine with `pool_pre_ping=True`, and creates a session factory with `autoflush=False` and `expire_on_commit=False`.
@@ -151,6 +151,10 @@ class User(Model):
 
 Derive asynchronous application models from `AsyncModel`:
 
+**NOTE: Although you can use `AsyncModel` we strongly suggest to use models. It is possible to writer
+synchronous and assynchronous applications using SQLAlchemy 'selectinload', 'joinedload' and
+also await session.refresh(obj, attributes=["xxxx"] on your relationships **
+
 ```python
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -163,8 +167,6 @@ class User(AsyncModel):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str]
 ```
-
-`AsyncModel` combines SQLAlchemy’s `AsyncAttrs` and `DeclarativeBase`, enabling lazy attribute loading in asynchronous applications.
 
 ## SQL views
 
