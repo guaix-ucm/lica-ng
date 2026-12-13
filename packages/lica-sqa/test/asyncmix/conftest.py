@@ -2,7 +2,6 @@
 import logging
 from datetime import date
 
-import pytest
 import pytest_asyncio
 
 from lica_sqa import Model

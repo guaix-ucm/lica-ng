@@ -6,7 +6,6 @@
 # ---------------------
 # Third party libraries
 # ---------------------
-from sqlalchemy import MetaData  # pyright: ignore[reportMissingImports]
 from sqlalchemy.orm import DeclarativeBase  # pyright: ignore[reportMissingImports]
 
 # owr own imports

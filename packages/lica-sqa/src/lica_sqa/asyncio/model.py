@@ -13,7 +13,7 @@ from sqlalchemy.orm import DeclarativeBase  # pyright: ignore[reportMissingImpor
 # our own imports
 # ---------------
 from lica_sqa.metadata import metadata
-from lica_sqa.model import Model
+from lica_sqa.model import Model # re-exports models
 
 
 class AsyncModel(AsyncAttrs, DeclarativeBase):

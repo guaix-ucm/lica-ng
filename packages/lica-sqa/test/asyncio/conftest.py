@@ -2,10 +2,9 @@
 import logging
 from datetime import date
 
-import pytest
 import pytest_asyncio
 
-from lica_sqa.asyncio import  AsyncSession,AsyncModel, LicaSqaError
+from lica_sqa.asyncio import AsyncModel, AsyncSession, LicaSqaError
 from lica_sqa.asyncio.adapters.decouple import DcplDatabase
 
 from .model import Actor, Casting, Movie
@@ -92,4 +91,4 @@ async def database():
         log.error(e)
     finally:
         if db is not None and db.engine is not None:
-           await db.engine.dispose()
+            await db.engine.dispose()
