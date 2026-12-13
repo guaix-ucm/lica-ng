@@ -30,7 +30,7 @@ from timezonefinder import TimezoneFinder  # pyright: ignore[reportMissingImport
 # Own imports
 # -----------
 from lica_geo.models import Location
-from lica_geo.adapters.geopy.common import handle_metadata
+from lica_geo.adapters.geopy.common import handle_metadata, MIN_DELAY_SECONDS, MAX_RETRIES, ERROR_WAIT_SECONDS
 from lica_geo.asyncio.ports import GeoLocationService
 from lica_geo.errors import GeoLocationError
 

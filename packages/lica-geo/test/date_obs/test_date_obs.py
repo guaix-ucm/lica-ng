@@ -5,7 +5,7 @@ import pytest
 
 
 
-from lica_geo.errors import TzAwareDateimeError
+from lica_geo.errors import TzAwareDatetimeError
 
 log = logging.getLogger(__name__.split(".")[-1])
 
@@ -18,7 +18,7 @@ def test_date_obs_1(converter, utc_naive):
 
 def test_date_obs_2(converter, utc_aware):
     log.info("converting %s to local", utc_aware.isoformat())
-    with pytest.raises(TzAwareDateimeError) as excinfo:
+    with pytest.raises(TzAwareDatetimeError) as excinfo:
         _ = converter.naive_utc_to_naive_local(utc_aware, "Europe/Madrid")
     log.info(excinfo.value)
 
@@ -32,6 +32,6 @@ def test_date_obs_3(converter, local_naive):
 
 def test_date_obs_4(converter, local_aware):
     log.info("converting %s to utc", local_aware.isoformat())
-    with pytest.raises(TzAwareDateimeError) as excinfo:
+    with pytest.raises(TzAwareDatetimeError) as excinfo:
         _ = converter.naive_local_to_naive_utc(local_aware, "Europe/Madrid")
     log.info(excinfo.value)

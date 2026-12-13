@@ -17,14 +17,14 @@ import pytz
 # Own dependencies
 # ----------------
 from lica_geo.ports import DateObsConverter
-from lica_geo.errors import TzAwareDateimeError
+from lica_geo.errors import TzAwareDatetimeError
 
 
 class PyTzDateObsConverter(DateObsConverter):
     def naive_local_to_naive_utc(self, naive_local_dt: datetime, timezone: str) -> datetime:
         tzinfo = naive_local_dt.tzinfo
         if tzinfo is not None:
-            raise TzAwareDateimeError(tzinfo)
+            raise TzAwareDatetimeError(tzinfo)
         tz = pytz.timezone(timezone)
         localized_dt = tz.localize(naive_local_dt)
         utc_dt = localized_dt.astimezone(pytz.utc)
@@ -34,7 +34,7 @@ class PyTzDateObsConverter(DateObsConverter):
     def naive_utc_to_naive_local(self, naive_utc_dt: datetime, timezone: str) -> datetime:
         tzinfo = naive_utc_dt.tzinfo
         if tzinfo is not None:
-            raise TzAwareDateimeError(tzinfo)
+            raise TzAwareDatetimeError(tzinfo)
         tz = pytz.timezone(timezone)
         utc_dt = pytz.utc.localize(naive_utc_dt)
         local_dt = utc_dt.astimezone(tz)

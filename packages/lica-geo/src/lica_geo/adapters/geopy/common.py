@@ -6,11 +6,19 @@
 # ----------------------------------------------------------------------
 
 import logging
-from typing import Any
+from typing import Any, Final
 
 from timezonefinder import TimezoneFinder  # pyright: ignore[reportMissingImports]
 
 from lica_geo.models import Place, PopulationCentre
+
+# ---------
+# Constants
+# ---------
+
+MIN_DELAY_SECONDS: Final[int] = 1
+MAX_RETRIES: Final[int] = 3
+ERROR_WAIT_SECONDS: Final[int] =3
 
 # ----------------
 # Global variables

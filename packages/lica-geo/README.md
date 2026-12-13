@@ -112,7 +112,7 @@ class DateObsConverter(Protocol):
     ) -> datetime: ...
 ```
 
-Both methods expect a naive `datetime`. If the input has `tzinfo`, the adapter raises `TzAwareDateimeError`.
+Both methods expect a naive `datetime`. If the input has `tzinfo`, the adapter raises `TzAwareDatetimeError`.
 
 ## Adapters
 
@@ -228,10 +228,10 @@ print(utc_time)  # 1999-12-31 23:00:00
 All package-specific exceptions derive from `LicaGeoError`:
 
 - `GeoLocationError` indicates that a pair of coordinates could not be geolocated.
-- `TzAwareDateimeError` indicates that a datetime expected to be naive already contains `tzinfo`.
+- `TzAwareDatetimeError` indicates that a datetime expected to be naive already contains `tzinfo`.
 
 ```python
-from lica_geo.errors import GeoLocationError, LicaGeoError, TzAwareDateimeError
+from lica_geo.errors import GeoLocationError, LicaGeoError, TzAwareDatetimeError
 ```
 
 ## Logging

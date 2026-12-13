@@ -29,7 +29,7 @@ from timezonefinder import TimezoneFinder  # pyright: ignore[reportMissingImport
 # -----------
 # Own imports
 # -----------
-from lica_geo.adapters.geopy.common import handle_metadata
+from lica_geo.adapters.geopy.common import handle_metadata, MIN_DELAY_SECONDS, MAX_RETRIES, ERROR_WAIT_SECONDS
 from lica_geo.errors import GeoLocationError
 from lica_geo.models import Location
 from lica_geo.ports import GeoDistanceService, GeoLocationService
@@ -48,9 +48,9 @@ def _reverse_with_nominatim(query: str) -> GeoPyLocation | None:
 
 _reverse_locator = RateLimiter(
     _reverse_with_nominatim,
-    min_delay_seconds=1,
-    max_retries=3,
-    error_wait_seconds=3,
+    min_delay_seconds=MIN_DELAY_SECONDS,
+    max_retries=MAX_RETRIES,
+    error_wait_seconds=ERROR_WAIT_SECONDS,
 )
 
 
