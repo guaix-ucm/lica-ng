@@ -39,7 +39,7 @@ class DateObsConverter(Protocol):
         """Expects a naive utc dt without tzinfo, returns naive local dt"""
         ...
 
-    def local_to_utc(self, local_dt: datetime, timezone: str) -> datetime:
+    def local_to_utc(self, local_dt: datetime) -> datetime:
         """Expects a tz-aware local dt, returns tz-aware utc dt"""
         ...
 
