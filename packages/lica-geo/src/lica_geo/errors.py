@@ -14,5 +14,8 @@ class LicaGeoError(Exception):
 class GeoLocationError(LicaGeoError):
     """(Long, Lat) coordinates could not be geolocated"""
 
-class TzAwareDatetimeError(LicaGeoError):
+class TzAwareDateTimeError(LicaGeoError):
     """datetime is not naive, has tzinfo information"""
+
+class NaiveDateTimeError(LicaGeoError):
+    """datetime is naive, no tzinfo information"""
