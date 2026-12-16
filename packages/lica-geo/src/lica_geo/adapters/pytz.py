@@ -40,7 +40,7 @@ class PyTzDateObsConverter(DateObsConverter):
         local_dt = utc_dt.astimezone(tz)
         return local_dt.replace(tzinfo=None)
 
-    def local_to_utc(self, local_dt: datetime, timezone: str) -> datetime:
+    def local_to_utc(self, local_dt: datetime) -> datetime:
         """Expects a tz-aware local dt, returns tz-aware utc dt"""
         tzinfo = local_dt.tzinfo
         if tzinfo is None:
