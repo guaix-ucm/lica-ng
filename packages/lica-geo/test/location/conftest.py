@@ -4,12 +4,17 @@ from datetime import datetime, timezone
 import pytest
 import pytest_asyncio
 
-from lica_geo import GeoDistanceService, GeoLocationService
-from lica_geo.adapters.geopy import GeoPyDistanceService, NominatimGeolocator
+from lica_geo import GeoAngleConverter, GeoDistanceService, GeoLocationService
+from lica_geo.adapters.geopy import GeoPyAngleConverter, GeoPyDistanceService, NominatimGeolocator
 from lica_geo.asyncio.adapters.geopy import NominatimGeolocator as AsyncNominatimGeolocator
 from lica_geo.asyncio.ports import GeoLocationService as AsyncGeoLocationService
 
 LocationForm = namedtuple("LocationForm", ["place", "longitude", "latitude"])
+
+
+@pytest.fixture()
+def geoangle() -> GeoAngleConverter:
+    return GeoPyAngleConverter()
 
 
 @pytest.fixture()

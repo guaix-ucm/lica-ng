@@ -46,3 +46,8 @@ class DateObsConverter(Protocol):
     def utc_to_local(self, utc_dt: datetime, timezone: str) -> datetime:
         """Expects a tz-aware utc dt, returns tz-aware local dt"""
         ...
+
+class GeoAngleConverter(Protocol):
+    def to_decimal_degrees(self, sexag_coord: str) -> float:
+        """Converts a "DD MM SS" space separated coordinate into decimal degrees value"""
+        ...

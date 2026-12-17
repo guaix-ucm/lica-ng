@@ -6,6 +6,10 @@ default:
 # PyTest driver
 # =============
 
+# install pytest environemt
+dev:
+    uv add --dev pytest pytest-asyncio greenlet geopy timezonefinder pytz
+
 # run all tests
 test:
     uv run pytest

@@ -19,3 +19,6 @@ class TzAwareDateTimeError(LicaGeoError):
 
 class NaiveDateTimeError(LicaGeoError):
     """datetime is naive, no tzinfo information"""
+
+class InvalidSexagValueError(LicaGeoError):
+    """invalid sexagesimal value, expected DDD MM SS"""
