@@ -10,7 +10,7 @@ from typing import Any, Final
 
 from timezonefinder import TimezoneFinder  # pyright: ignore[reportMissingImports]
 
-from lica_geo.models import Place, PopulationCentre
+from lica_geo.models import Place, Locality
 
 # ---------
 # Constants
@@ -55,10 +55,10 @@ def handle_metadata(longitude: float, latitude: float, metadata) -> dict[str, An
         result["place_type"] = None
         log.warning("No valid Nominatim place name to suggest")
 
-    for location_type in [loc.value for loc in PopulationCentre]:  # Village, town, city, etc.
+    for location_type in [loc.value for loc in Locality]:  # Village, town, city, etc.
         try:
             result["pop_centre"] = metadata[location_type]
-            result["pop_centre_type"] = PopulationCentre(location_type)
+            result["pop_centre_type"] = Locality(location_type)
         except KeyError:
             result["pop_centre"] = None
             result["pop_centre_type"] = None

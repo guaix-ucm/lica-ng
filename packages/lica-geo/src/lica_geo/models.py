@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 # As returned by Nominatim search
-class PopulationCentre(StrEnum):
+class Locality(StrEnum):
     VILLAGE = "village"
     MUNICIP = "municipality"
     TOWN = "town"
@@ -35,8 +35,8 @@ class Location:
     masl: float | None
     place: str
     place_type: Place
-    population_centre: str
-    population_centre_type: PopulationCentre
+    locality: str
+    locality_type: Locality
     sub_region: str | None
     sub_region_type: str | None
     region: str | None

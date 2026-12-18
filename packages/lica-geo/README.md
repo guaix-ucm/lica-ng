@@ -132,7 +132,7 @@ The Nominatim adapters use the user agent `STARS4ALL project` and apply rate lim
 ```python
 from dataclasses import dataclass
 
-from lica_geo.models import Place, PopulationCentre
+from lica_geo.models import Place, Locality
 
 
 @dataclass(frozen=True)
@@ -142,8 +142,8 @@ class Location:
     masl: float | None
     place: str
     place_type: Place
-    population_centre: str
-    population_centre_type: PopulationCentre
+    locality: str
+    locality_type: Locality
     sub_region: str | None
     sub_region_type: str | None
     region: str | None
@@ -152,7 +152,7 @@ class Location:
     comment: str
 ```
 
-`Place` describes the kind of place returned by Nominatim, such as a road, building, or amenity. `PopulationCentre` describes settlement types such as village, town, city, province, or region.
+`Place` describes the kind of place returned by Nominatim, such as a road, building, or amenity. `Locality` describes settlement types such as village, town, city, province, or region.
 
 ## Usage example
 

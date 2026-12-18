@@ -1,6 +1,6 @@
 [project]
 name = "lica-geo"
-version = "0.3.0"
+version = "0.3.1"
 description = "LICA geolocalization & time conversion services"
 readme = "README.md"
 requires-python = ">=3.12"
